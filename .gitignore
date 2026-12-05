@@ -1,0 +1,17 @@
+config.local.json
+logs/*
+!logs/.gitkeep
+.venv/
+.tmp/
+__pycache__/
+*.sqlite
+inbox.lock
+inbox-archive/
+*.sqlite-*
+*.db
+.DS_Store
+*.bak
+home-before.txt
+walkthrough.log
+test-output.txt
+mutation-results*.txt

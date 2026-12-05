@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.taneki.ledger.bot</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/takemurahironori/mini-agent-ledger/.venv/bin/python3</string>
+    <string>/Users/takemurahironori/mini-agent-ledger/discord_bot.py</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/takemurahironori/mini-agent-ledger</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/takemurahironori/mini-agent-ledger/logs/bot.launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/takemurahironori/mini-agent-ledger/logs/bot.stderr.log</string>
+</dict>
+</plist>

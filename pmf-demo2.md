@@ -1,0 +1,3 @@
+- hyp: 3 | type: usage_log | strength: 4 | ref: 架空A社-3か月 | summary: 架空：3か月後も利用が継続
+- hyp: 3 | type: usage_log | strength: 4 | ref: 架空B社-3か月 | summary: 架空：3か月後も利用が継続
+- hyp: 3 | type: usage_log | strength: 4 | ref: 架空C社-3か月 | summary: 架空：3か月後も利用が継続

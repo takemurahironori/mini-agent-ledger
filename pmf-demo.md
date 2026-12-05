@@ -1,0 +1,5 @@
+- hyp: 2 | type: payment | strength: 5 | ref: 架空A社 | summary: 架空：PoC後に有償契約
+- hyp: 2 | type: payment | strength: 5 | ref: 架空B社 | summary: 架空：PoC後に有償契約
+- hyp: 2 | type: payment | strength: 5 | ref: 架空C社 | summary: 架空：PoC後に有償契約
+- hyp: 2 | type: payment | strength: 5 | ref: 架空D社 | summary: 架空：PoC後に有償契約
+- hyp: 2 | type: payment | strength: 5 | ref: 架空E社 | summary: 架空：PoC後に有償契約

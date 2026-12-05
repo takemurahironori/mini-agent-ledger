@@ -258,6 +258,70 @@ rm ~/Library/LaunchAgents/com.taneki.ledger.daily.plist
 
 ログアウト中は実行されません。スリープ中だった場合は復帰後に実行されます。
 
+## 台帳の写し（agent 側の判定役が読む）
+
+`export_snapshot.py` が台帳を読み取り専用（sqlite の `mode=ro`）で開き、JSON の写しを書き出します。agent 側から台帳を書き換える道はありません。写しは読むためだけのものです。
+
+- 中身：`generated_at`（日本時間）、`goals`、`hypotheses`（status 付き）、`criteria`（承認済みかどうか、`content_hash` の先頭8文字、置き換え先）、`evidence`（取り消し済みかどうかと理由）、`verdicts`（条件ごとの最新の判定）。DB に保存された時刻（`created_at` など）は UTC のままです。
+- 入れないもの：Discord のトークン・チャンネル ID・ユーザー ID・interaction id（Discord の証拠の出典は `discord:<id> | ` を除いたもの、出典なしなら `null`）、受信箱の記録（`inbox_events`）。`config.local.json` とキーチェーンは読みません。
+- 同じフォルダーに一時ファイルを書いてから置き換えます。権限は 644 です。
+- DB を開けない（終了コード2）・書き出せない（終了コード1）ときは前の写しを残します。理由は `logs/export.log` に例外の種類だけを書きます。
+- 書き出し先のフォルダーが実行ユーザーの持ち物でない、またはグループや他人が書き込めるときは書き出しません（写しの差し替えを防ぐため）。
+
+```bash
+python3 export_snapshot.py --db ledger.sqlite --out /Users/Shared/ledger-export/snapshot.json
+```
+
+`--db` の既定は `ledger.sqlite`、`--out` の既定は `/Users/Shared/ledger-export/snapshot.json` です。
+
+### 配置（mini で、Hiro のユーザーで実行）
+
+1. 書き出し先のフォルダーを作ります。agent が先に同じ名前のフォルダーを作っていないことを、持ち主の表示で確かめます（持ち主が Hiro でなければ止めて調べてください）。
+
+   ```bash
+   mkdir -p /Users/Shared/ledger-export
+   chmod 755 /Users/Shared/ledger-export
+   ls -ld /Users/Shared/ledger-export
+   ```
+
+2. 1回手で実行し、写しができることを確かめます。
+
+   ```bash
+   cd ~/mini-agent-ledger
+   .venv/bin/python3 export_snapshot.py
+   ls -l /Users/Shared/ledger-export/snapshot.json
+   ```
+
+   `-rw-r--r--` で、持ち主が Hiro であることを確かめます。
+
+3. launchd に登録します（起動時と15分ごと）。
+
+   ```bash
+   cp launchd/com.taneki.ledger.export.plist ~/Library/LaunchAgents/
+   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.taneki.ledger.export.plist
+   ```
+
+   すぐに1回試す場合（結果は `logs/export.log` と `logs/export.launchd.log`）：
+
+   ```bash
+   launchctl kickstart gui/$(id -u)/com.taneki.ledger.export
+   ```
+
+   外す場合：
+
+   ```bash
+   launchctl bootout gui/$(id -u)/com.taneki.ledger.export
+   rm ~/Library/LaunchAgents/com.taneki.ledger.export.plist
+   ```
+
+### 読めることの確認（mini で、agent のユーザーで実行）
+
+```bash
+python3 -c "import json; d=json.load(open('/Users/Shared/ledger-export/snapshot.json')); print(d['generated_at'], len(d['hypotheses']))"
+```
+
+ログアウト中は実行されません。`generated_at` が古いときは写しが更新されていません。
+
 ## テスト
 
 ```bash
